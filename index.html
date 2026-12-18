@@ -39,14 +39,52 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 .d90{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.d90 div{border-top:3px solid var(--blue);padding-top:8px;font-size:13.5px}.d90 b{display:block;margin-bottom:2px}
 footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Guided tour: preserve the existing studio design and calculations. */
+.tour-shell{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 3px 10px #091e420d}
+.tour-inner{padding:10px 20px 8px;max-width:1120px;margin:0 auto}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.tour-label{font-weight:700;color:var(--ink);font-size:13px}
+.tour-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tour-controls button{min-height:34px}
+.tour-controls .secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tour-controls button:disabled{opacity:.45;cursor:default;filter:none}
+.tour-tabs{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding:2px 2px 5px;scrollbar-width:thin}
+.tour-tabs button{background:var(--card);color:var(--mute);border:1px solid var(--line);white-space:nowrap;flex:1 0 auto;font-size:12.5px;text-align:center;padding:7px 10px}
+.tour-tabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tour-status{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:12px;color:var(--mute);min-height:18px;margin-top:5px}
+.tour-counter{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tour-progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.tour-progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s linear}
+main section[hidden]{display:none!important}
+main section{scroll-margin-top:160px}
+.d90 div.tour-current{background:var(--bg);border-top-color:var(--g);padding:8px;border-radius:4px;outline:2px solid var(--g)}
+@media(max-width:560px){.tour-inner{padding:8px 12px 6px}.tour-label{width:100%}.tour-controls{width:100%}.tour-tabs button{font-size:12px}.tour-status{font-size:11.5px}main{padding:14px 12px 35px}section{padding:14px}.ms{grid-template-columns:55px 1fr}.ms .own{grid-column:2}}
 </style></head><body>
 <header><div class="w">
 <h1>Enterprise Success Studio</h1>
 <p>A working model of the Manager, Customer Success Management seat: balance a book of business, score account health, write Success Plans customers sign, and report to senior leadership. Move anything and the numbers follow. Built by Madhu Poonacha for the Atlassian role. All accounts and figures are synthetic.</p>
 <div class="kpis" id="kpis"></div></div></header>
+
+<nav class="tour-shell" id="tourShell" aria-label="Studio walkthrough">
+  <div class="tour-inner">
+    <div class="tour-top">
+      <div class="tour-label">Guided demo <span class="note" id="tourMode">• Auto-running</span></div>
+      <div class="tour-controls">
+        <button type="button" id="tourPrev" class="secondary" aria-label="Previous section">Previous</button>
+        <button type="button" id="tourPlay">Pause tour</button>
+        <button type="button" id="tourNext" class="secondary" aria-label="Next section">Next</button>
+        <button type="button" id="tourRestart" class="secondary">Restart</button>
+      </div>
+    </div>
+    <div class="tour-tabs" id="tourTabs" role="tablist" aria-label="Studio sections"></div>
+    <div class="tour-status"><span id="tourMessage" role="status" aria-live="polite">Preparing the guided demo…</span><span class="tour-counter" id="tourCounter"></span></div>
+    <div class="tour-progress" aria-hidden="true"><i id="tourProgress"></i></div>
+  </div>
+</nav>
 <main class="w">
 
-<section><h2>1. Book of business and account health</h2>
+<section id="panel-health" role="tabpanel"><h2>1. Book of business and account health</h2>
 <p class="sub">Select an account, then adjust what you see on the health call. The score blends adoption, executive engagement, support sentiment and renewal proximity. Reassign accounts to see team load change in section 3.</p>
 <div class="g2"><div class="tw"><table id="tbl"><thead><tr><th>Account</th><th>ARR</th><th>Renews</th><th>Health</th><th>CSM</th></tr></thead><tbody></tbody></table></div>
 <div><b id="selName" style="font-size:16px"></b>
@@ -54,14 +92,14 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color
 <div id="sl"></div>
 <p class="note" id="playbook" style="margin-top:10px"></p></div></div></section>
 
-<section><h2>2. Success Plan for the selected account</h2>
+<section id="panel-success-plan" role="tabpanel"><h2>2. Success Plan for the selected account</h2>
 <p class="sub">A mutual action plan ties the customer's business goal to a metric both sides track in QBRs. Pick the outcome the executive sponsor cares about.</p>
 <div class="row2"><select id="goal" aria-label="Customer goal"></select><span class="note" id="sp"></span></div>
 <div class="g2" style="margin-top:6px"><div><div class="tl" id="plan"></div></div>
 <div><b>Metric both sides track</b><div id="metric" style="margin:6px 0"></div><b>Configuration trade-off to settle first</b><div id="trade" style="margin-top:6px"></div></div></div>
 <div class="cards" id="cfg"></div></section>
 
-<section><h2>3. Team, OKRs and coaching</h2>
+<section id="panel-team-okrs" role="tabpanel"><h2>3. Team, OKRs and coaching</h2>
 <p class="sub">Four Enterprise CSMs. Reassign accounts in section 1 or use the button to rebalance by ARR and risk, then check the team OKRs against the forecast.</p>
 <div class="g2"><div id="team"></div>
 <div><div id="okr"></div>
@@ -70,11 +108,11 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color
 <label>Expansion conversion of whitespace (healthy accounts) <b id="te"></b><input type="range" id="ex" min="5" max="40" value="22"></label>
 <div class="row2" style="margin-top:12px"><button id="rb">Rebalance book</button><span class="note" id="rbn"></span></div></div></div></section>
 
-<section><h2>4. Update for senior management</h2>
+<section id="panel-management-update" role="tabpanel"><h2>4. Update for senior management</h2>
 <p class="sub">Generated from the model above. This is the monthly note a manager sends before the planning review.</p>
 <pre id="rep"></pre><button id="cp">Copy update</button> <span class="note" id="cpn"></span></section>
 
-<section><h2>5. First 90 days</h2>
+<section id="panel-first-90-days" role="tabpanel"><h2>5. First 90 days</h2>
 <div class="d90"><div><b>Days 1 to 30: listen</b>Ride along on enterprise QBRs, audit health scoring against actual renewals, meet each CSM's top five accounts, agree OKRs.</div>
 <div><b>Days 31 to 60: tighten</b>Put a Success Plan on every top-tier account, standardize the risk review, set a coaching cadence per CSM, open a product feedback loop with the Jira and Confluence teams.</div>
 <div><b>Days 61 to 90: scale</b>Rebalance books, publish the first leadership report on retention and expansion, define the hiring profile and onboarding path for the next two CSMs.</div></div></section>
@@ -147,4 +185,136 @@ document.addEventListener("click",e=>{const r=e.target.closest("tr.row");if(r&&!
 $("rb").onclick=()=>{const L=[0,0,0,0];[...A].sort((x,y)=>(y.arr*(1+(100-sc(y))/100))-(x.arr*(1+(100-sc(x))/100))).forEach(a=>{const j=L.indexOf(Math.min(...L));a.o=j;L[j]+=a.arr*(1+(100-sc(a))/100)});$("rbn").textContent="Balanced by ARR weighted for risk.";render()};
 $("cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("rep").textContent).then(()=>$("cpn").textContent="Copied.",()=>$("cpn").textContent="Select the text to copy.")};
 render();
+
+/* Deterministic hands-free walkthrough and accessible, manual tab navigation. */
+const tourInitial=A.map(a=>({...a}));
+const tourPanels=[...document.querySelectorAll('main > section')];
+const tourNames=['Account health','Success Plans','Team & OKRs','Leadership update','First 90 days'];
+const tourSteps=[
+ {duration:10000,heading:'Identify renewal risk and demonstrate a recovery plan.',actions:[
+  [0,()=>{sel=0;render();},'Northwind Health: review current account health.'],
+  [3000,()=>{Object.assign(A[0],{ad:67,ex:65,su:70});sel=0;render();},'Recovery scenario: improved adoption, sponsor engagement and support sentiment update retention forecasts.'],
+  [6500,()=>{sel=3;render();},'Orbital Telecom: compare a second at-risk account.']
+ ]},
+ {duration:10500,heading:'Build a mutual Success Plan linked to customer outcomes.',actions:[
+  [0,()=>{sel=0;$('goal').value='0';render();},'Jira automation: review milestones and delivery cycle-time target.'],
+  [3500,()=>{$('goal').value='1';plan();},'Confluence: compare contribution goals and space-design trade-offs.'],
+  [7000,()=>{$('goal').value='2';plan();},'Agile delivery: inspect the shared-roadmap plan and configuration choices.']
+ ]},
+ {duration:9500,heading:'Coach the team, balance coverage and quantify the OKR forecast.',actions:[
+  [0,()=>{render();},'Compare ARR distribution, risk load and coaching focus across four CSMs.'],
+  [3000,()=>{$('rb').click();},'Rebalance accounts by ARR weighted for risk.'],
+  [6500,()=>{$('ex').value='32';render();},'Model a higher expansion conversion assumption (32%) and review the NRR forecast.']
+ ]},
+ {duration:7500,heading:'Translate account and commercial signals into a leadership update.',actions:[
+  [0,()=>{rep();},'Read the generated management note: forecast vs targets, renewal risks, expansion priorities and executive asks.']
+ ]},
+ {duration:9000,heading:'Finish with the first 90 days as a player-coach.',actions:[
+  [0,()=>{highlight90(0);},'Days 1–30: listen, ride along and establish a baseline.'],
+  [3000,()=>{highlight90(1);},'Days 31–60: strengthen Success Plans, risk review and CSM coaching.'],
+  [6000,()=>{highlight90(2);},'Days 61–90: scale coverage, operating cadence and team development.']
+ ]}
+];
+let tourIndex=0,tourElapsed=0,tourLast=0,tourAction=0,tourRunning=false,tourDone=false,tourTimer=null,tourInternal=false;
+const tabs=$('tourTabs'), mode=$('tourMode'), msg=$('tourMessage'), progress=$('tourProgress'), counter=$('tourCounter');
+function highlight90(i){document.querySelectorAll('.d90 > div').forEach((el,j)=>el.classList.toggle('tour-current',i===j));}
+function tourUI(){
+ $('tourPlay').textContent=tourDone?'Replay tour':tourRunning?'Pause tour':'Resume tour';
+ $('tourPrev').disabled=tourIndex===0;
+ $('tourNext').disabled=tourIndex===tourPanels.length-1;
+ mode.textContent=tourDone?'• Complete':tourRunning?'• Auto-running':'• Manual mode';
+ counter.textContent='Section '+(tourIndex+1)+' of '+tourSteps.length;
+ const total=tourSteps.reduce((v,x)=>v+x.duration,0);
+ const before=tourSteps.slice(0,tourIndex).reduce((v,x)=>v+x.duration,0);
+ progress.style.width=(tourDone?100:Math.min(100,(before+tourElapsed)/total*100))+'%';
+}
+function stopTick(){if(tourTimer!==null){clearInterval(tourTimer);tourTimer=null;}}
+function activeTab(i,scroll){
+ tourIndex=i;tourElapsed=0;tourAction=0;tourDone=false;
+ tourPanels.forEach((panel,j)=>{
+   panel.hidden=j!==i;panel.setAttribute('aria-labelledby','tour-tab-'+j);
+   let tab=tabs.children[j];tab.setAttribute('aria-selected',String(j===i));tab.tabIndex=j===i?0:-1;
+ });
+ highlight90(-1);
+ if(scroll){
+   // Jump only when the navigation is not yet pinned or the viewer is below it.
+   const top=window.scrollY+document.querySelector('header').getBoundingClientRect().bottom;
+   if(Math.abs(window.scrollY-top)>8)window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+   // Reveal the selected tab horizontally without jumping the document.
+   const next=tabs.children[i];
+   const tr=next.getBoundingClientRect(),nr=tabs.getBoundingClientRect();
+   if(tr.left<nr.left)tabs.scrollLeft+=tr.left-nr.left;
+   else if(tr.right>nr.right)tabs.scrollLeft+=tr.right-nr.right;
+ }
+ msg.textContent=tourSteps[i].heading;
+ tourLast=performance.now();tourUI();
+}
+function actionsDue(){
+ const a=tourSteps[tourIndex].actions;
+ while(tourAction<a.length && tourElapsed>=a[tourAction][0]){
+   const item=a[tourAction++];tourInternal=true;
+   try{item[1]();msg.textContent=item[2];}
+   catch(error){console.error('Tour action failed',error);msg.textContent='Tour action could not run. The section remains available for manual review.';}
+   finally{tourInternal=false;}
+ }
+}
+function tick(){
+ if(!tourRunning)return;
+ const now=performance.now();
+ // A suspended background tab resumes the current section instead of skipping the tour.
+ const delta=Math.min(500,Math.max(0,now-tourLast));tourLast=now;tourElapsed+=delta;
+ const step=tourSteps[tourIndex];
+ actionsDue();
+ if(tourElapsed>=step.duration){
+   if(tourIndex===tourSteps.length-1){
+     tourElapsed=step.duration;tourRunning=false;tourDone=true;stopTick();
+     msg.textContent='Walkthrough complete. Replay the demo or choose any section to explore.';tourUI();return;
+   }
+   activeTab(tourIndex+1,true);actionsDue();
+ }
+ tourUI();
+}
+function pauseTour(reason='Tour paused. You can explore this section manually.'){
+ if(!tourRunning)return;
+ tourRunning=false;stopTick();msg.textContent=reason;tourUI();
+}
+function resumeTour(){
+ if(tourDone){restartTour();return;}
+ if(tourRunning)return;
+ tourRunning=true;tourLast=performance.now();actionsDue();stopTick();tourTimer=setInterval(tick,100);tourUI();
+}
+function manualTab(i){
+ if(i<0||i>=tourPanels.length)return;
+ pauseTour();stopTick();tourRunning=false;activeTab(i,true);
+ msg.textContent='Manual review: '+tourSteps[i].heading;tourUI();
+}
+function restartTour(scroll=true){
+ stopTick();tourRunning=false;tourDone=false;
+ A.forEach((a,i)=>Object.assign(a,tourInitial[i]));sel=0;
+ $('goal').value='0';$('gt').value='90';$('nt').value='112';$('ex').value='22';
+ $('rbn').textContent='';$('cpn').textContent='';render();
+ activeTab(0,scroll);resumeTour();
+}
+tourPanels.forEach((panel,i)=>{
+ const tab=document.createElement('button');tab.type='button';tab.id='tour-tab-'+i;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+ tab.textContent=(i+1)+'. '+tourNames[i];tab.onclick=()=>manualTab(i);tabs.append(tab);
+});
+tabs.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();const i=e.key==='Home'?0:e.key==='End'?tourPanels.length-1:(tourIndex+(e.key==='ArrowLeft'?-1:1)+tourPanels.length)%tourPanels.length;
+ manualTab(i);tabs.children[i].focus();
+});
+$('tourPlay').onclick=()=>tourRunning?pauseTour():resumeTour();
+$('tourRestart').onclick=()=>restartTour(true);
+$('tourPrev').onclick=()=>manualTab(tourIndex-1);
+$('tourNext').onclick=()=>manualTab(tourIndex+1);
+// A manual edit pauses the timer before the existing model's input handlers run.
+const stopForInteraction=e=>{if(!tourInternal&&tourRunning&&e.target.closest('main')&&e.target.closest('button,input,select,tr.row'))pauseTour('Tour paused for manual interaction. Resume whenever you are ready.');};
+document.addEventListener('pointerdown',stopForInteraction,true);
+document.addEventListener('keydown',stopForInteraction,true);
+document.addEventListener('input',stopForInteraction,true);
+document.addEventListener('change',stopForInteraction,true);
+document.addEventListener('click',stopForInteraction,true);
+restartTour(false);
+
 </script></body></html>
